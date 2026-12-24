@@ -1,89 +1,100 @@
 ![Connect-Me](docs/cover.svg)
 
-**简体中文** · [English](README.en.md)
+**English** · [简体中文](README.zh-CN.md)
 
-# 越聊，越懂你。
+# A personal knowledge base for your AI.
 
-**Connect-Me** 是给 Codex 和 Claude Code 用的 AI 技能。让 AI 了解你喜欢怎样配合，和你一起管好每天的事，回头看见自己的变化。
+What would your AI do differently if it knew you better?
 
-> **你**　我明明看懂了这本书，可一合上书就讲不出来。今天先听我说，别急着给办法。
+**Connect-Me** helps your AI get to know you over time. You choose what’s worth keeping from a conversation, a project, or a decision. This skill for Codex and Claude Code helps you capture what you learned, how you like to work, and what matters to you in plain Markdown notes.
+
+Bring those notes to a new chat and your AI can start a project the way you like to work, draw on a past decision to ask a better question, or draft a reply that sounds like you. Months later, you can look back together at what worked, what changed, and what you want to try next.
+
+## “Should I say yes?”
+
+Imagine a friend asks you to spend Saturday making a pocket guide to your neighborhood. You’re tempted. You give your AI one note from a past project.
+
+> **Your note**　My favorite weekend last year was the one we spent drawing that map. By June I was spending every Sunday checking whether the cafés still opened at nine.
 >
-> **AI**　好，我听着。刚才合上书的时候，发生了什么？
+> **AI**　You loved making that map together. The weekly upkeep took over your Sundays. If your part ended this weekend, would you say yes?
 >
-> **你**　我老想把原句背出来。要不我现在讲一遍？等我说「讲完了」你再点评。
+> **You**　In a heartbeat. But my friend mentioned making this a monthly thing.
 >
-> **AI**　行。你慢慢讲，我等你说完。
+> **AI**　I’d offer to make the first issue together and ask who’ll take the next one. You’d get the Saturday you’re excited about and know what you’re signing up for before it becomes a routine.
+>
+> **You**　One issue feels right. Let’s make it.
 
-你可以聊到这里就停。想让下次的 AI 也知道怎么陪你练，只需留下一句你认可的偏好。**记哪句、放哪里、下次能不能看，都由你决定。**
+### Get a first draft on the page
 
-## 先试一次
+You’ve told your AI, *“I think better with a rough draft in front of me.”* So it skips the outline and gives you one page to mark up, using this line from your walking notes.
 
-1. 在 GitHub 选 **Code → Download ZIP**，解压后找到 [skills/connect-me](skills/connect-me)。如果拿到的是单独的 `Connect-Me.zip`，解压后直接用里面的 `connect-me` 文件夹。
-2. 用 Codex 或 Claude Code 打开这个含有 [SKILL.md](skills/connect-me/SKILL.md) 的文件夹。保留整个文件夹，和个人笔记分开放。
-3. 复制下面这段话。试用只在对话里进行，无需安装技能、准备个人资料或使用 Obsidian。
+*“Rain hisses on the glass roof at the station. At the flower market, the tin roof sounds like popcorn.”*
+
+> **Pocket Walks · Issue 01**
+>
+> **One rainstorm, two soundtracks**
+>
+> Start under the glass roof at the station. Listen for the hiss. Now walk over to the flower market and stand under the tin awning. Can you hear the popcorn?
+
+### Reply in your own voice
+
+You share two messages **you wrote** to that friend. Your AI notices the lowercase, the playful way you show enthusiasm, and the short, clear way you set limits.
+
+| Your past messages | A draft for this invitation |
+| --- | --- |
+| “finally, a job for my picnic blanket!” · “sat works, gotta leave by four” | “count me in for issue one! my rain boots have been training for this. who’s taking over after that?” |
+
+This example is fictional. You choose the samples and edit the reply. Connect-Me has no automatic access to your chats and sends nothing on your behalf.
+
+## Try the decision in chat
+
+1. On GitHub, choose **Code → Download ZIP**. Unzip it and find [skills/connect-me](skills/connect-me). If you have the standalone `Connect-Me.zip`, use the `connect-me` folder inside it.
+2. Open the folder containing [SKILL.md](skills/connect-me/SKILL.md) in Codex or Claude Code. Keep the folder intact and separate from your notes.
+3. Paste this prompt. No installation, personal files, or Obsidian required.
 
 ```text
-请读这里的 SKILL.md，用 Connect-Me 陪我试一次。
-假设我这周读完一本书，想在周末脱稿讲清一个观点。
-先听我说，等我说「讲完了」再给一个建议。
-只在聊天里演示，不读个人笔记，不写文件。
+Read SKILL.md here and use Connect-Me in English.
+A friend wants to make a neighborhood guide this Saturday.
+Should I say yes? Here’s my note from our last project.
+“I loved drawing the map together. I got tired of spending
+every Sunday checking café hours.”
+Ask me one question that could change your advice. Wait for
+my answer, then suggest a next step and explain why.
+Use only this example. Don’t read my notes or write files.
 ```
 
-## 从一句话，到下一次一起做事
+## What else could your AI help with?
 
-假设你继续练习讲书，接下来几周可能会有这样的对话。
-
-**今天 · 只留一句**
-
-> **你**　下次练讲解也这样。
->
-> **AI**　我建议在你选的「协作偏好」笔记里只写一句「练习讲解时，等我说『讲完了』再点评。」只用于练习讲解。原样保存、改一改，还是只用这次？
->
-> **你**　原样保存。别记聊天内容。
-
-**下次 · 接着练**
-
-> **你**　这次可以读「协作偏好」里的讲解练习那一条。陪我把这一章讲清楚。
->
-> **AI**　上次你想讲完再听反馈。今天也这样吗？如果是，先合上书，试着用自己的话讲一个观点。
-
-**几周后 · 看看哪里变了**
-
-> **你**　第一次全程看稿。上周能脱稿讲观点，举例还要翻书。今天从买菜的例子讲起，没翻书就讲完了。
->
-> **AI**　从这三次看，你先能独立讲观点，今天连例子也讲出来了。换一本书还管不管用？下次可以再试一次，先找个生活里的例子。
-
-同样的方式也能用在手头的事上。挑一句，换成自己的情况就能开始。
-
-| 想做什么 | 可以这样说 |
+| When you’re… | Try asking |
 | --- | --- |
-| 管理日常 | 今天只剩半小时。我把待办贴给你，帮我挑一件能收尾的，告诉我先做什么。 |
-| 积累知识 | 把我刚才的讲解整理成一张概念卡，分开写观点、例子和还没想明白的地方。先给我看草稿。 |
-| 每周回顾 | 对照我选的项目进展和上周目标，说说完成了什么、什么还不确定。最后陪我挑一个下周重点。 |
+| Weighing a big decision | “I’ve been offered a team lead role. My last job taught me how much I miss building things myself. What should I ask to find out if I’d still have time for that?” |
+| Learning something new | “Use the card game in my notes to explain why drawing a heart changes the odds of drawing another one.” |
+| Planning an ordinary day | “Here’s my list. What can I finish in half an hour before dinner?” |
+| Changing your mind | “I used to want detailed feedback. Today I just want to talk. Please listen and leave my saved preference alone.” |
+| Looking back | “Here are three months of project notes. When did I manage to keep Sundays free? Look for exceptions, too. What could I try next month?” |
 
-## 让下次对话接得上
+## What carries over is up to you
 
-Connect-Me 用普通的 Markdown 文本笔记接续对话。**它不会自动记住上一次聊天。** 换个对话后，告诉 AI 这次可以参考哪篇笔记，或者直接贴一句。偏好变了，可以说「今天不用这条」或「我们把这句话改一下」。
+Talk without saving anything, paste a few lines, or let your AI refer to specific local Markdown notes. Before saving personal details, review the wording, purpose, and destination. You can correct a note or stop using it.
 
-| 从哪里开始 | 怎么做 |
-| --- | --- |
-| 只想聊聊 | 直接聊。需要时让 AI 写一句下次可粘贴的提示，留在对话里。 |
-| 已有笔记 | 先手动列出愿意分享的文件夹名，让 AI 只给对应建议。保留现有结构，不跑建库脚本，不搬笔记。 |
-| 想新建笔记库 | 在技能和旧笔记库之外，选一个尚不存在的本地文件夹。先预览位置、功能和文件清单，确认后再创建。用任意文本编辑器打开 `从这里开始.md`。 |
+**Connect-Me has no automatic memory across chats.** In a new conversation, point to the notes your AI may use or paste the relevant part again. The skill consults notes directly, without training a personal model. You describe your own traits and habits. Your AI checks its interpretation with you.
 
-新库自带随手记和周回顾，可加项目、学习、日记和个人档案。档案默认关闭。自动建库和检查需要 Python 3.9 或更高版本，也可[按说明手动创建](skills/connect-me/references/tools.md)。
+- **Already have notes?** Share a few folder names and ask where things would fit. Keep your layout. Skip the setup script.
+- **Starting fresh?** Choose a new local folder outside the skill and any existing notebook. Preview the files and approve the plan before creation. Open `从这里开始.md` (“Start here”) in any text editor. Obsidian is optional.
 
-> **隐私提醒**　Connect-Me 本身不提供云同步。AI 读到的内容可能由你使用的模型服务处理。请限制工具能访问的文件夹，把私密材料留在授权范围外。[了解授权与停用偏好](skills/connect-me/references/profile.md)
+New notebooks include an inbox and weekly reviews. You can add projects, study notes, journals, and a personal profile. The profile is off by default. **The v1.0.0 guides, template text, and most generated filenames are in Chinese.** You can chat in English. Automated setup and checks need Python 3.9 or later. [Manual setup](skills/connect-me/references/tools.md) is available.
 
-## 在其他对话里直接使用
+> **Privacy**　Connect-Me provides no cloud sync. Your AI provider may process content the assistant reads. Limit the folders your tools can access and keep private material outside that scope. [Permissions and preferences](skills/connect-me/references/profile.md)
 
-可选。把整个 `connect-me` 文件夹复制到所用工具的个人技能目录。已有同名文件夹时先停下，不要覆盖。下表是复制后的位置，`~` 表示用户主目录。
+## Use Connect-Me in other conversations
 
-| 工具与官方说明 | 复制后应能找到 | 新开对话试一句 |
+Optionally, copy the entire `connect-me` folder into your tool’s personal skills directory. Stop if a folder with that name already exists. Check for the file below, then start a new chat. The `~` stands for your home directory.
+
+| Tool and official guide | File after copying | Try in a new chat |
 | --- | --- | --- |
-| [Codex](https://developers.openai.com/codex/skills/) | `~/.agents/skills/connect-me/SKILL.md` | `$connect-me 陪我聊聊最近的进展。` |
-| [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills/connect-me/SKILL.md` | `/connect-me 帮我选今天的第一步。` |
+| [Codex](https://developers.openai.com/codex/skills/) | `~/.agents/skills/connect-me/SKILL.md` | `$connect-me Help me think through a decision.` |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills/connect-me/SKILL.md` | `/connect-me Draft a reply in my voice.` |
 
-项目名为 **Connect-Me**，技能标识、调用名和安装目录统一用小写 `connect-me`。找不到时，检查是否多套了一层文件夹，也可以直接打开技能文件夹按上面的步骤试用。
+Use lowercase `connect-me` for the skill name, invocation, and folder. If the skill doesn’t appear, check for an extra nested folder or open the skill folder directly.
 
-[第一次使用](skills/connect-me/START.txt) · [日常协作](skills/connect-me/references/work.md) · [参与贡献](CONTRIBUTING.md) · [安全反馈](SECURITY.md) · [MIT 许可](LICENSE)
+[Quick start](skills/connect-me/START.txt) · [Daily workflows](skills/connect-me/references/work.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT license](LICENSE)

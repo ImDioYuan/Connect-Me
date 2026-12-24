@@ -1,0 +1,4 @@
+interface:
+  display_name: "Connect-Me"
+  short_description: "越聊，越懂你。和 AI 一起聊近况、管理日常、回看长期成长。"
+  default_prompt: "用 $connect-me 陪我聊聊最近想做的一件事，先听我说，暂时不读写笔记。"

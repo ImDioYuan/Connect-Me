@@ -1,253 +1,486 @@
 #!/usr/bin/env python3
-"""在新目录建空库，或仅检查明确指定的 Markdown 文件。只用 Python 标准库。"""
+"""Preview and create a new Connect-Me vault, or check named Markdown files."""
 import argparse
-import os
+from contextlib import contextmanager
 from datetime import date
+import hashlib
+import json
+import os
 from pathlib import Path
 import re
 import stat
 import sys
 import unicodedata
-from urllib.parse import unquote
+from urllib.parse import quote, unquote
 
 SKILL = Path(__file__).resolve().parent.parent
 ASSETS = SKILL / "assets"
-STYLES = {"brief": "给简短清单和一个下一步。", "ask": "一次问一个问题，等我回答。",
-          "compare": "按同一标准列出取舍和依据，让我选。"}
-# label, directories, template stems, example request
-GROUPS = {
-    "base": ("随手记和周回顾", ["随手记", "回顾", "归档", "模板"],
-             {"inbox": "随手记", "week": "周回顾"},
-             ["帮我把一句想法记到随手记里，先给我看草稿。", "只用我选的材料做周回顾，把没完成的事链接回原处。"]),
-    "daily": ("日记", ["日记"], {"journal": "日记"},
-              ["今天想留两句话。请先听我说，保留原话，不替我写反思。"]),
-    "project": ("项目", ["项目"], {"project": "项目"},
-                ["建一个项目。先问我怎样才算完成，再一起找出第一步。"]),
-    "study": ("学习", ["学习"], {"course": "课程", "concept": "概念", "term": "学期"},
-              ["我有一门新课，先帮我分清作业截止日期和还没核实的事。"]),
-    "profile": ("个人档案（逐项确认）", ["档案/主题", "档案/来源", "档案/决定"],
-                {"source": "来源", "topic": "主题", "decision": "决定"},
-                ["练习时先等我说完。想请你下次也这样做，先给我看准备记下的那句话。"]),
-}
-CORE = ("AGENTS.md", "CLAUDE.md", "从这里开始.md", "当前状态.md")
+LANGUAGES = ("en", "zh-CN")
+MAX_RECIPE = 256 * 1024
 KEYS = set("type date updated review_on status course term kind written iso_week week".split())
+FIELDS = {
+    "concept": ['course: ""', "week:"],
+    "course": ["status: active", 'term: ""'],
+    "decision": ["status: open", "review_on:"],
+    "project": ["status: active"],
+    "semester": ['term: ""'],
+    "source": ['kind: ""', 'written: ""'],
+    "weekly": ['iso_week: ""'],
+}
+CREDENTIAL_PATTERN = re.compile(
+    r"(?i)(?:password|passwd|api[_ -]?key|token|secret|密码|密钥)['\" \t]*[:=：]\s*\S"
+    r"|-----BEGIN [\w ]*PRIVATE KEY-----|\bbearer\s+[\w.-]{8,}"
+    r"|(?:gh[pousr]_|github_pat_|sk-|xox[baprs]-|AKIA|ASIA)[\w-]{14,}"
+)
+
+
+def require(condition, message="Invalid recipe. Review the fields in references/tools.md."):
+    if not condition:
+        raise ValueError(message)
+
+
+def normalized(text):
+    return unicodedata.normalize("NFKC", text).casefold()
 
 
 def private_name(part):
-    name = unicodedata.normalize("NFKC", part).casefold().strip()
-    return bool(re.match(r"^(?:\d+[\s._-]*)?(?:private|私密|私人|隐私)", name))
+    return bool(re.match(r"^(?:\d+[\s._-]*)?(?:private|私密|私人|隐私)", normalized(part).strip()))
+
+
+def clean(text):
+    require(isinstance(text, str) and text.strip() == text and 0 < len(text) <= 640)
+    require(all(unicodedata.category(c) not in {"Cc", "Cf", "Cs", "Zl", "Zp"} for c in text))
+    return normalized(text)
 
 
 def check_name(part):
-    normalized = unicodedata.normalize("NFKC", part).casefold()
-    if (not normalized or normalized.strip().startswith(".") or
-            normalized.endswith((" ", ".")) or private_name(part) or
-            re.search(r'[\\/:*?"<>|\x00-\x1f]', normalized)):
-        raise ValueError("路径含保留名称、隐藏项或不允许的字符，已停止。")
+    name = clean(part)
+    require(not name.startswith(".") and not name.endswith((" ", ".")) and
+            not private_name(part) and not re.search(r'[\\/:*?"<>|`%#\[\]{}]', name) and
+            not re.match(r"^(?:con|prn|aux|nul|com[0-9]|lpt[0-9]) *(?:\.|$)", name) and
+            len(part.encode("utf-8")) <= 255,
+            "Choose a visible, local, portable name outside private locations.")
 
 
 def plain(path):
     info = path.lstat()
-    if stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & 0x400:
-        raise ValueError("路径含符号链接或重解析点，已停止。")
+    if stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & 0x402:
+        raise ValueError("Links, hidden items and reparse points are not allowed.")
     return info
 
 
-def root_path(value, new):
-    if not value.strip() or value.startswith(('//', '\\\\')):
-        raise ValueError("请明确指定笔记库路径。")
+def local_path(value, purpose):
+    """Validate every existing component before entering it. Never scan a parent."""
+    require(value.strip() and not value.startswith(("//", "\\")), "Choose a local path.")
     path = Path(value)
-    if path.parts and path.parts[0].startswith("~") and path.parts[0] != "~":
-        raise ValueError("请提供本机路径，不使用其他账户的主目录缩写。")
-    path = path.expanduser()
+    require(not path.drive or path.is_absolute(), "Use an absolute drive path.")
+    require(path.parts and not path.parts[0].startswith("~"), "Use a full path instead of ~.")
     if not path.is_absolute():
         path = Path.cwd() / path
-    if not path.name or path.anchor.startswith("\\\\"):
-        raise ValueError("请选一个本机子目录。")
-    skill_stat = SKILL.stat()
-    skill_id = (skill_stat.st_dev, skill_stat.st_ino)
+    require(path.name and not path.anchor.startswith("\\\\"), "Choose a local child path.")
     cur = Path(path.anchor)
+    skill = SKILL.stat()
     for i, part in enumerate(path.parts[1:], 1):
-        # macOS 的系统临时目录常用 /private/tmp。
+        # macOS puts local temporary directories under these system paths.
         if not (i == 1 and (path.parts[:3] == ("/", "private", "tmp") or
                             path.parts[:4] == ("/", "private", "var", "folders"))):
             check_name(part)
         cur = cur / part
+        last = i == len(path.parts) - 1
         try:
             info = plain(cur)
         except FileNotFoundError:
-            if new and i == len(path.parts) - 1:
+            if last and purpose == "new":
                 return cur
-            raise ValueError("请核实库的位置。新库的上一级目录应已存在。") from None
-        if (info.st_dev, info.st_ino) == skill_id:
-            raise ValueError("请将笔记库放在技能文件夹以外。")
-        if not stat.S_ISDIR(info.st_mode):
-            raise ValueError("目标路径中已有同名文件，已停止。")
-    if new:
-        raise ValueError("目标已经存在，不会覆盖或合并。请选择一个全新文件夹。")
+            raise ValueError("Check the location. The parent must already exist.") from None
+        require(not os.path.samestat(info, skill), "Use a location outside the skill.")
+        if last and purpose == "recipe":
+            require(cur.suffix == ".json", "Name a JSON recipe explicitly.")
+        else:
+            require(stat.S_ISDIR(info.st_mode), "Expected an ordinary directory.")
+    require(purpose != "new", "Destination exists. Choose an unused directory.")
     return cur
 
 
-def read_plain(path):
+@contextmanager
+def parent_handle(path, expected=None):
+    """On POSIX, pin each ancestor without following links during the open."""
+    if os.name != "posix":
+        parent = plain(path.parent)
+        require(expected is None or os.path.samestat(parent, expected), "Directory changed.")
+        yield path, None
+        return
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    fd = os.open(path.anchor, flags)
+    try:
+        for part in path.parts[1:-1]:
+            child = os.open(part, flags, dir_fd=fd)
+            os.close(fd)
+            fd = child
+        require(expected is None or os.path.samestat(os.fstat(fd), expected), "Directory changed.")
+        yield path.name, fd
+    finally:
+        os.close(fd)
+
+
+def regular(info):
+    require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1, "Expected a standalone regular file.")
+
+
+def read_plain(path, limit=None):
     before = plain(path)
-    if not stat.S_ISREG(before.st_mode) or before.st_nlink != 1:
-        raise ValueError("只允许独立的普通文件。")
-    with path.open(encoding="utf-8-sig") as stream:
+    regular(before)
+    with parent_handle(path) as (name, fd):
+        flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0)
+        source = os.open(name, flags, dir_fd=fd)
+    with os.fdopen(source, "rb") as stream:
         actual = os.fstat(stream.fileno())
-        if not os.path.samestat(before, actual) or actual.st_nlink != 1:
-            raise ValueError("文件在打开时发生了变化，已停止。")
-        return stream.read()
+        regular(actual)
+        require(os.path.samestat(before, actual), "File changed during open.")
+        data = stream.read(limit + 1 if limit else -1)
+    require(not limit or len(data) <= limit, "Recipe exceeds 256 KiB.")
+    return data.decode("utf-8-sig").replace("\r\n", "\n")
 
 
-def read_asset(name):
+def unique_pairs(pairs):
+    result = dict(pairs)
+    require(len(pairs) == len(result), "Duplicate JSON keys.")
+    return result
+
+
+def parse(data):
+    try:
+        return json.loads(data, object_pairs_hook=unique_pairs)
+    except (json.JSONDecodeError, RecursionError):
+        raise ValueError("Expected a complete UTF-8 JSON recipe.") from None
+
+
+def pack(language):
     plain(ASSETS)
-    return read_plain(ASSETS / (name + ".md"))
+    data = parse(read_plain(ASSETS / (language + ".json"), MAX_RECIPE))
+    fields(data, "language home templates agreement styles intro example usage limits properties safety modules")
+    fields(data["styles"], "brief ask compare")
+    require(data["language"] == language and isinstance(data["modules"], dict))
+    return data
 
 
-def design(modules, style):
-    labels, dirs, routes, prompts, templates = [], [], [], [], {}
-    for key, (label, folders, stems, examples) in GROUPS.items():
-        if key != "base" and key not in modules:
-            continue
-        labels.append(label)
-        dirs.extend(folders)
-        routes.append("- " + label + " → " + "、".join("`" + p + "`" for p in folders))
-        prompts.extend("- " + msg for msg in examples)
-        for stem, title in stems.items():
-            templates["模板/" + title + ".md"] = read_asset(stem)
-    rules = read_asset("rules").replace("@STYLE@", STYLES[style]).replace(
-        "@ENABLED@", "、".join(labels)).replace("@ROUTES@", "\n".join(routes))
-    files = {
-        CORE[0]: rules,
-        CORE[1]: "@AGENTS.md\n",
-        CORE[2]: read_asset("home").replace("@PROMPTS@", "\n".join(prompts)),
-        CORE[3]: read_asset("state").replace("@DATE@", date.today().isoformat()),
-        **templates,
-    }
+def read_recipe(value):
+    if value == "-":
+        data = sys.stdin.buffer.read(MAX_RECIPE + 1)
+        require(len(data) <= MAX_RECIPE, "Recipe exceeds 256 KiB.")
+        return parse(data.decode("utf-8-sig"))
+    return parse(read_plain(local_path(value, "recipe"), MAX_RECIPE))
+
+
+def recipe(args):
+    if args.recipe is not None:
+        require(not (args.lang or args.module or args.style), "Use a recipe or built-in options.")
+        return read_recipe(args.recipe)
+    plan = pack(args.lang or "en")
+    plan["style"] = plan.pop("styles")[args.style or "brief"]
+    selected = set(args.module)
+    require(selected.issubset(plan["modules"]), "Unknown module. See references/tools.md.")
+    plan["modules"] = {k: v for k, v in plan["modules"].items() if k in selected}
+    return plan
+
+
+def fields(obj, required, optional=""):
+    keys = set(required.split())
+    require(isinstance(obj, dict) and keys <= obj.keys() <= keys.union(optional.split()))
+
+
+def items(value, minimum=1, maximum=40):
+    require(isinstance(value, list) and minimum <= len(value) <= maximum)
+    return value
+
+
+def line(text):
+    folded = clean(text)
+    require(not re.search(r"[`<>\[\]{}|@\\]|://|www\.", folded) and not CREDENTIAL_PATTERN.search(folded),
+            "Use short, plain labels and instructions. Exclude links, credentials and markup.")
+    return text
+
+
+def title(value):
+    check_name(line(value))
+    require(not normalized(value).endswith(".md"), "Enter titles without the .md suffix.")
+    return value
+
+
+def section(entry):
+    if isinstance(entry, str):
+        return "## " + line(entry)
+    heading, *columns = [line(value) for value in items(entry, 2, 12)]
+    return ("## " + heading + "\n\n| " + " | ".join(columns) + " |\n|" +
+            "---|" * len(columns) + "\n|" + "  |" * len(columns))
+
+
+def note(name, blocks, kind="reference", template=False, updated=False):
+    props = ["type: " + kind]
+    if template:
+        props.append('date: "{{date:YYYY-MM-DD}}"')
+        props.extend(FIELDS.get(kind, []))
+    if updated:
+        props.append("updated: " + date.today().isoformat())
+    return "---\n" + "\n".join(props) + "\n---\n\n# " + name + "\n\n" + "\n\n".join(blocks) + "\n"
+
+
+def link(name):
+    return "[" + name + "](" + quote(name + ".md") + ")"
+
+
+def design(plan):
+    fields(plan, "language home templates agreement style intro example usage limits properties safety modules")
+    language = line(plan["language"])
+    require(re.fullmatch(r"[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*", language), "Use a language tag.")
+    safety = [line(item) for item in items(plan["safety"], 5, 5)]
+    standard = pack(language if language in LANGUAGES else "en")["safety"]
+    if language in LANGUAGES:
+        require(safety == standard, "Keep the built-in safeguards unchanged.")
+    else:
+        # A translation cannot silently remove the original permission boundaries.
+        safety.extend(standard)
+    home, templates = title(plan["home"]), title(plan["templates"])
+    agreement = line(plan["agreement"])
+    start = [line(plan[key]) for key in ("intro", "example", "limits")]
+    start.append("[" + agreement + "](AGENTS.md)")
+    rules = ["# " + agreement, line(plan["style"]), link(home)]
+    rules.extend("- " + item for item in safety)
+    rules.append(line(plan["properties"]))
+    dirs, files, routes = [], {}, {}
+    occupied = set()
+    usage = line(plan["usage"])
+
+    def reserve(path, folder=False):
+        key = normalized(path)
+        require(key not in occupied, "Names collide. Choose distinct names for files and folders.")
+        occupied.add(key)
+        if folder:
+            dirs.append(path)
+
+    def add_file(path, body):
+        check_name(path.split("/")[-1])
+        reserve(path)
+        files[path] = body
+
+    def add_folder(path):
+        parts = path.split("/")
+        require(len(parts) <= 8, "Use at most eight folder levels.")
+        for index, part in enumerate(parts, 1):
+            title(part)
+            current = "/".join(parts[:index])
+            if current in dirs and index < len(parts):
+                continue
+            reserve(current, True)
+
+    add_file("AGENTS.md", "")
+    add_file("CLAUDE.md", "@AGENTS.md\n")
+    add_file(home + ".md", "")
+    modules = plan["modules"]
+    require(isinstance(modules, dict) and len(modules) <= 48)
+    for key, module in modules.items():
+        require(re.fullmatch(r"[a-z][a-z0-9_]{0,39}", key), "Use short lowercase module IDs.")
+        fields(module, "name folders prompt steps templates", "page")
+        heading = line(module["name"])
+        require(normalized(heading) not in routes, "Use distinct module names.")
+        destinations = []
+        for folder in items(module["folders"], 0, 20):
+            line(folder)
+            require(normalized(folder.split("/")[0]) != normalized(templates),
+                    "Keep the template folder separate from notes.")
+            add_folder(folder)
+            destinations.append("`" + folder + "`")
+        if "page" in module:
+            page = module["page"]
+            fields(page, "title sections")
+            name = title(page["title"])
+            blocks = [section(s) for s in items(page["sections"])]
+            add_file(name + ".md", note(name, blocks + [link(home)], updated=True))
+            destinations.append(link(name))
+        require(destinations, "A module needs a folder or a page.")
+        for spec in items(module["templates"], 0, 20):
+            if templates not in dirs:
+                add_folder(templates)
+                start.insert(4, usage)
+            fields(spec, "title type sections")
+            kind = line(spec["type"])
+            require(re.fullmatch(r"[a-z][a-z_]{0,39}", kind), "Use a lowercase note type.")
+            name = title(spec["title"])
+            blocks = [section(s) for s in items(spec["sections"])]
+            add_file(templates + "/" + name + ".md", note("{{title}}", blocks, kind, template=True))
+            destinations.append("`" + templates + "/" + name + ".md`")
+        routes[normalized(heading)] = "- " + heading + " → " + " · ".join(destinations)
+        start.extend(["## " + heading, " · ".join(destinations), "> " + line(module["prompt"])])
+        start.append("\n".join(str(i) + ". " + line(step) for i, step in enumerate(items(module["steps"]), 1)))
+    if routes:
+        rules.extend(["## " + home, "\n".join(routes.values())])
+    files["AGENTS.md"] = "\n\n".join(rules) + "\n"
+    files[home + ".md"] = note(home, start)
+    require(len(dirs) + len(files) <= 256, "Reduce the number of planned items.")
     return dirs, files
 
 
-def setup(args):
-    root = root_path(args.vault, True)
-    dirs, files = design(args.module, args.style)
-    for item, body in files.items():
-        if any(inspect_note(Path(item), body)):
-            raise ValueError("模板未通过预检，未创建文件。")
-    print("目标", root)
-    print("交流", STYLES[args.style])
-    for item in dirs:
-        print("目录", item)
-    for item in files:
-        print("文件", item)
-    if not args.apply:
-        print("仅预览，未写入。")
+def inspect_note(rel, body, template=False):
+    if not body.strip():
+        yield "Empty file"
         return
-    root.mkdir(mode=0o700)
-    for folder in dirs:
-        (root / folder).mkdir(parents=True, exist_ok=False)
-    for rel, body in files.items():
-        with (root / rel).open("x", encoding="utf-8", newline="\n") as out:
-            out.write(body)
-    for rel, body in files.items():
-        if read_plain(safe_file(root, rel)) != body:
-            raise ValueError("回读与计划不符，请检查新库。")
-    print("已新建并回读", len(files), "个文件。")
-    return check(root, list(files))
+    if rel == "CLAUDE.md":
+        if body != "@AGENTS.md\n":
+            yield "Unexpected entry pointer"
+        return
+    if rel != "AGENTS.md":
+        head = re.match(r"\A---\n(.*?)\n---(?:\n|$)", body, flags=re.S)
+        if not head or not re.search(r"^type:[ \t]*[a-z][a-z_]*[ \t]*$", head[1], re.M):
+            yield "Missing front matter or invalid type"
+        if head:
+            seen = set()
+            for row in head[1].splitlines():
+                if not row.strip():
+                    continue
+                key = row.partition(":")[0]
+                if key not in KEYS or key in seen or ":" not in row:
+                    yield "Unknown, repeated or malformed property"
+                    break
+                seen.add(key)
+    content = body.replace("{{title}}", "").replace("{{date:YYYY-MM-DD}}", "") if template else body
+    if re.search(r"\{\{[^{}\n]+\}\}|@(STYLE|ENABLED|ROUTES|PROMPTS|DATE)@", content):
+        yield "Unexpected template variable"
+    if re.search(r"\[\[\s*(?:\||\]\])|\]\(\s*\)", body):
+        yield "Empty link"
+    for wiki, markdown in re.findall(r"\[\[([^\]\n|]+)|\]\(([^)\n]+)\)", body):
+        target = normalized(unquote(wiki or markdown)).strip(" <>").split("#")[0]
+        if any(private_name(part) for part in re.split(r"[/\\]", target)):
+            yield "Possible link to a private location"
+            break
+    if CREDENTIAL_PATTERN.search(normalized(body)):
+        yield "Possible credential"
 
 
-def safe_file(root, rel):
-    p = Path(rel)
-    if p.anchor or not p.parts or p.suffix.lower() != ".md":
-        raise ValueError("只接受库内 Markdown 相对路径。")
-    if len(p.parts) == 1:
-        if p.name not in CORE:
-            raise ValueError("根目录只检查本技能的四个入口文件。")
-    elif p.parts[0] not in {d.split("/")[0] for group in GROUPS.values() for d in group[1]}:
-        raise ValueError("该路径不在本技能的新库目录内。")
-    for part in p.parts:
-        check_name(part)
+def safe_file(root, rel, pages, folders):
+    parts = rel.split("/")
+    require(rel.lower().endswith(".md") and
+            (rel in pages or any(rel.startswith(folder + "/") for folder in folders)),
+            "Name a Markdown file in an approved Connect-Me location.")
     full = root
-    for part in p.parts:
+    for part in parts:
+        check_name(part)
         full = full / part
         info = plain(full)
-    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
-        raise ValueError("只允许独立的普通文件。")
+    regular(info)
     return full
 
 
-def inspect_note(p, body):
-    if not body.strip():
-        yield "文件为空"
-        return
-    if p.name == "CLAUDE.md" and len(p.parts) == 1:
-        if body.strip() != "@AGENTS.md":
-            yield "请核对入口指向"
-        return
-    template = p.parts[0] == "模板"
-    if p.as_posix() != "AGENTS.md":
-        head = re.match(r"\A---\n(.*?)\n---(?:\n|$)", body, flags=re.S)
-        if not head or not re.search(r"^type:[ \t]*[a-z][a-z_]*[ \t]*$", head[1], re.M):
-            yield "缺少有效的 type 属性或属性区"
-        if head:
-            seen = set()
-            for line in head[1].splitlines():
-                if not line.strip():
-                    continue
-                key = line.partition(":")[0]
-                if key not in KEYS or key in seen or ":" not in line:
-                    yield "有未知、重复或格式错误的属性，按入口核对"
-                    break
-                seen.add(key)
-    if not template and re.search(r"\{\{[^{}\n]+\}\}|@(STYLE|ENABLED|ROUTES|PROMPTS|DATE)@", body):
-        yield "仍有未替换的模板变量"
-    if re.search(r"\[\[\s*(?:\||\]\])", body):
-        yield "存在空的笔记链接"
-    if re.search(r"\]\(\s*\)", body):
-        yield "存在空的 Markdown 链接"
-    targets = re.findall(r"\[\[([^\]\n|]+)|\]\(([^)\n]+)\)", body)
-    for wiki, markdown in targets:
-        target = unquote(wiki or markdown).strip(" <>").split("#")[0]
-        if any(private_name(part) for part in re.split(r"[/\\]", target)):
-            yield "疑似指向私密区的链接"
-            break
-    if re.search(r"(?im)^\s*(?:password|api[_ -]?key|token|密码|密钥)\s*[:=：]\s*\S+", body):
-        yield "疑似凭据，请本人核实并处理"
+def check(root, names, plans, expected=None):
+    pages, folders, templates = set(), set(), set()
+    for plan in plans:
+        _, files = design(plan)
+        pages.update(name for name in files if "/" not in name)
+        for module in plan["modules"].values():
+            folders.update(module["folders"])
+            if module["templates"]:
+                templates.add(plan["templates"])
+    paths = [(rel, safe_file(root, rel, pages, folders | templates)) for rel in names]
+    issues = 0
+    for index, (rel, path) in enumerate(paths, 1):
+        body = read_plain(path)
+        if expected is not None:
+            require(body == expected[rel], "Read-back mismatch. Inspect the new vault.")
+        for message in inspect_note(rel, body, rel.split("/")[0] in templates):
+            print("File", index, "—", message)
+            issues += 1
+    print("Checked", len(paths), "named files.", issues, "issues. No vault scan.")
+    return int(bool(issues))
 
 
-def check(root, files):
-    failures = 0
-    paths = [(rel, safe_file(root, rel)) for rel in files]
-    for idx, (rel, full) in enumerate(paths, 1):
-        body = read_plain(full)
-        for msg in inspect_note(Path(rel), body):
-            print("第", idx, "个文件", msg)
-            failures += 1
-    print("已检查", len(files), "个指定文件，发现", failures, "项问题。未遍历库。")
-    return int(bool(failures))
+def create(root, parent, dirs, files):
+    # Create each item exclusively. Never merge, replace or clean up partial output.
+    identities = {root.parent: parent}
+    for path in [root] + [root / name for name in dirs]:
+        with parent_handle(path, identities[path.parent]) as (name, fd):
+            os.mkdir(name, mode=0o700, dir_fd=fd)
+            identities[path] = plain(path)
+    for rel, body in files.items():
+        path = root / rel
+        with parent_handle(path, identities[path.parent]) as (name, fd):
+            flags = os.O_CREAT | os.O_EXCL | os.O_WRONLY | getattr(os, "O_BINARY", 0)
+            dest = os.open(name, flags, 0o600, dir_fd=fd)
+        with os.fdopen(dest, "wb") as out:
+            regular(os.fstat(out.fileno()))
+            out.write(body.encode("utf-8"))
+
+
+def setup(args):
+    root = local_path(args.vault, "new")
+    parent = plain(root.parent)
+    plan = recipe(args)
+    dirs, files = design(plan)
+    for rel, body in files.items():
+        require(not any(inspect_note(rel, body, "/" in rel)), "Generated notes failed preflight.")
+    review = [str(root), parent.st_dev, parent.st_ino, plan, dirs, files]
+    digest = hashlib.sha256(json.dumps(review, ensure_ascii=False).encode("utf-8")).hexdigest()
+    if args.apply is None:
+        print("Destination", root)
+        print("Language", plan["language"])
+        print("Style", plan["style"])
+        for key, module in plan["modules"].items():
+            print("Module", key, "—", module["name"])
+        for folder in dirs:
+            print("Directory", folder)
+        for rel in files:
+            print("File", rel)
+        for rel, body in files.items():
+            print("\n---", rel, "---\n" + body)
+        print("Preview only. No files written.")
+        print("Review ID", digest)
+        return 0
+    require(args.apply == digest, "Review ID mismatch. Preview again and get fresh approval.")
+    create(root, parent, dirs, files)
+    print("Created", len(files), "files. Verifying contents.")
+    return check(root, list(files), [plan], expected=files)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     commands = parser.add_subparsers(dest="action", required=True)
-    make = commands.add_parser("setup", allow_abbrev=False, help="预览新库，加 --apply 才写入")
+    make = commands.add_parser("setup", allow_abbrev=False, help="preview a new vault")
     make.add_argument("vault")
-    make.add_argument("--module", action="append", choices=list(GROUPS)[1:], default=[])
-    make.add_argument("--style", choices=list(STYLES), default="brief")
-    make.add_argument("--apply", action="store_true")
-    verify = commands.add_parser("check", allow_abbrev=False, help="按明确提供的文件列表做基础检查")
+    make.add_argument("--apply", metavar="REVIEW_ID", help="create the reviewed vault after approval")
+    export = commands.add_parser("recipe", allow_abbrev=False, help="print an editable blank recipe")
+    export.set_defaults(recipe=None)
+    for command in (make, export):
+        command.add_argument("--lang", choices=LANGUAGES, help="built-in language (default en)")
+        command.add_argument("--module", action="append", default=[], help="one module ID, repeat as needed")
+        command.add_argument("--style", choices=("brief", "ask", "compare"))
+    verify = commands.add_parser("check", allow_abbrev=False, help="check only named Markdown files")
     verify.add_argument("vault")
     verify.add_argument("files", nargs="+")
+    for command in (make, verify):
+        command.add_argument("--recipe", help="approved local JSON recipe, or - for standard input")
     args = parser.parse_args()
     if args.action == "setup":
         return setup(args)
-    return check(root_path(args.vault, False), args.files)
+    if args.action == "recipe":
+        plan = recipe(args)
+        design(plan)
+        print(json.dumps(plan, ensure_ascii=False, indent=2))
+        return 0
+    if args.recipe is not None:
+        plans = [read_recipe(args.recipe)]
+    else:
+        plans = []
+        for language in LANGUAGES:
+            plan = pack(language)
+            plan["style"] = plan.pop("styles")["brief"]
+            plans.append(plan)
+    return check(local_path(args.vault, "check"), args.files, plans)
 
 
 if __name__ == "__main__":
     try:
-        sys.exit(main() or 0)
+        sys.exit(main())
     except (OSError, UnicodeError) as exc:
-        print("读写失败，请核对位置、权限与编码。若已部分创建，请先检查，不要覆盖。", type(exc).__name__, file=sys.stderr)
+        print("Check local paths, permissions and UTF-8. Inspect any partial output before retrying.",
+              type(exc).__name__, file=sys.stderr)
         sys.exit(2)
     except ValueError as exc:
         print(str(exc), file=sys.stderr)

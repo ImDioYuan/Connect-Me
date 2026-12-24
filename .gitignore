@@ -9,8 +9,13 @@
 !/LICENSE
 !/docs/
 !/docs/cover.svg
+!/docs/guide.md
+!/docs/guide.zh-CN.md
+!/docs/flow.svg
+!/docs/flow.zh-CN.svg
 !/tests/
 !/tests/test_vault.py
+!/tests/test_package.py
 !/tools/
 !/tools/package.py
 
@@ -28,16 +33,5 @@
 !/skills/connect-me/references/tools.md
 !/skills/connect-me/references/work.md
 !/skills/connect-me/assets/
-!/skills/connect-me/assets/concept.md
-!/skills/connect-me/assets/course.md
-!/skills/connect-me/assets/decision.md
-!/skills/connect-me/assets/home.md
-!/skills/connect-me/assets/inbox.md
-!/skills/connect-me/assets/journal.md
-!/skills/connect-me/assets/project.md
-!/skills/connect-me/assets/rules.md
-!/skills/connect-me/assets/source.md
-!/skills/connect-me/assets/state.md
-!/skills/connect-me/assets/term.md
-!/skills/connect-me/assets/topic.md
-!/skills/connect-me/assets/week.md
+!/skills/connect-me/assets/en.json
+!/skills/connect-me/assets/zh-CN.json

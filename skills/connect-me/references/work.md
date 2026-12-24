@@ -1,40 +1,45 @@
-# 日常协作
+# Working together
 
-根据用户眼前的请求选一节。只想聊天时无需执行下列流程。以下位置适用于新库。已有笔记按原结构、模板和链接格式使用。
+Pick the section that matches the request. Use chat unless the user wants notes. The names below illustrate an English notebook. Follow the actual language, selected features and layout. Leave missing modules absent. Existing notes keep their conventions.
 
-## 从一句话到一次尝试
+## A day or a loose end
 
-> 「这周读完了一本书，想在周末脱稿讲清一个观点。」
+“I have twenty minutes before dinner” might call for one finishable action. Find out what needs to be different by dinner. If the answer is “I need the table clear,” help them pick what to move first. If they want to talk, listen. Turn an idea into a task only if requested.
 
-先陪对方试讲，等对方说完再反馈。想把这件事记下来时，可以把「合上书，用自己的话讲一遍」作为一步。周末先问结果。例如用户说「观点讲清了，举例还得翻书」，就问「下次要不要先挑一个生活里的例子，再讲观点？」下一次拿实际结果和这次对比。示例仅作演示，不写入真实记录。
+Use the Inbox for an approved item without a clear home. Before filing it elsewhere, show its proposed destination and any links at risk. For a daily entry confirm the user's local day, then append to that day's Journal note. Keep their words intact, even if brief. Leave reflections to the author. Permission to read a day's events excludes unrelated sections.
 
-## 记录和整理
+## Projects and learning
 
-- 新笔记复制库内「模板」里的对应文件。用实际标题和当地日期替换变量，标出 AI 补充部分，未知数字留空。文件名避开斜杠、冒号、问号、星号、引号、尖括号、竖线和尾部空格或句点。同名时核实，绝不覆盖。
-- 一时没想好放哪儿，用「随手记」模板写入 `随手记/短标题.md`。原话和建议分开。已有归属的待办只留在主笔记里。新库从回顾指向项目时可用 `[练习讲解](../项目/练习讲解/练习讲解.md)`，实际路径要存在。路径空格用 `%20`。原库用双括号链接时可以沿用。
-- 整理选定的材料时列出「原位置｜建议去向｜引用影响｜待核实」。相似事项先确认是否同一件。移动前核对同名、引用和影响，获同意再动。无法核实就保留原位置。
-- 启用日记后用「日记」模板写入 `日记/YYYY-MM-DD.md`。先确认是哪一天。可以只记一句原话，不替用户解释情绪。当天已有内容就按小节追加。未启用时可以只在聊天里留草稿。
+- **Project.** Ask what counts as finished. “Make a map” might mean “a visitor can reach the studio without calling.” Get a rough route into chat, name the uncertain turn and suggest a test walk. Record the outcome, blocker, next action and test in the original project note when allowed. On return, ask what happened at the turn before offering more work.
+- **Course.** Use the selected source for dates, time zones, weights and exam details. Mark conflicts and missing facts. Keep a single deadline in the course note. Link to it from the plan.
+- **Concept.** Ask where the explanation stopped making sense. Start with something familiar, then give the definition, necessary steps, an example and a way to catch a mistake. For example, deal one red card and ask what is left before introducing conditional probability. Let the learner try a variation.
+- **Term.** Agree on one observable sign of progress, such as explaining an idea without notes. Date adjustments to the original goal. Compare the final evidence to the initial aim and let the learner choose what to keep.
 
-## 项目和学习
+For archiving, confirm completion first. Show the known affected paths, destination, collisions, links and anything outside the permitted view. Leave paused work alone. If the impact is unclear, keep the original location. After an approved move, verify affected links within scope.
 
-| 用途 | 位置 | 关注什么 |
-|---|---|---|
-| 项目 | `项目/名称/名称.md` | 先问完成标准。写当前进度、卡点、下一步和判断这一步有用的办法。状态可用 idea、active、paused、done。 |
-| 课程 | `学习/课程名/课程名.md` | 只据给出的材料记录截止日、时区、占比和考试安排。缺出处留待核实。 |
-| 概念 | 相应课程目录 | 从直觉到定义、例子和易错点。需要推导时写出步骤。链接回已存在的课程笔记。 |
-| 学期 | `学习/学期名 学期回顾.md` | 开始时定目标与检验方式，中途追加调整。结束时对照当时预期和实际结果，选一个要延续的动作。 |
+## Reflection over time
 
-只对确认结束的项目或课程建议归档。先列原位置、目标位置、文件数、引用影响与冲突。批准后将整个目录移至 `归档/项目/` 或 `归档/学习/`，记录日期，复核链接。暂停的不归档，不覆盖同名项，不默认读取历史归档。
+Start with the person's question and select only the relevant dates, sources and sections. For weekly notes use the user's local calendar, Monday through the requested endpoint, and the ISO week year and number from a date tool. A rolling seven-day window uses actual dates and leaves the ISO week blank. Avoid reading private reflection sections as a shortcut to filling gaps.
 
-## 周回顾与长期成长
+Ask what they hoped would happen, what they tried and what they saw. Separate done, open and unknown. Link open work to the original task. Missing entries tell you nothing about success. If there are no notes, compare what they can recall or work from a single event.
 
-1. 确认范围。本周指当地周一至今天，上周指前一完整周，最近七天写起止日期。自然周用 `回顾/YYYY-Www 周回顾.md`，用 `date.isocalendar()` 取得 ISO 周年与周数，填入 `iso_week`。滚动回顾以起止日期命名，周标识留空。
-2. 先列出想看的材料，只读获准日期和章节。日记默认不使用反思。只获准读部分章节时先在本地提取相关片段，不向模型提交全文。没日记也能回顾。材料不足时可以问「这周做成了什么？哪里卡住了？还想试什么？」只用有回答的部分。
-3. 逐项区分完成、未完和待核实，注明覆盖哪些日期。无记录不能推断失败。只链接回原任务，不重复建待办。优先核对上次想尝试的办法，记录这次有什么具体变化。既有回顾只补新证据，保留本人文字。
-4. 想看长期变化时，只选本人允许的几次回顾，按同一标准列出「当时目标｜试过的办法｜可核实的结果｜仍不知道的事」。说明时间跨度、缺口和反例，不把一次进展当成固定习惯。最后由本人选择继续、调整或暂时停下。若选择继续，约定下一次能观察到什么。
+For longer periods, compare like with like. Cite the dates and coverage, seek exceptions and test a competing explanation. “The audience found the studio on both walks after the map changed. Both walks were in daylight. Want to try after dusk?” Keep a hypothesis provisional. Let the person choose to continue, change the test or stop. Revisit only when asked.
 
-## 交接与检查
+## Collaboration and custom routines
 
-文件改动后，只有在获准的范围内才更新 `当前状态.md`。一页内写进度、卡点、下一步和未核实的项。清除已完成的待办状态，历史保留在主笔记。交接不复制个人事实、原话或敏感标题。
+Try the requested form of help. A short checklist can suit a rushed morning. A listener can wait for an agreed cue. A critical reader can point to a single weak assumption before suggesting edits. Ask how the result landed and use the correction immediately. For ongoing preferences see [Personal context](profile.md).
 
-核实原文、属性、日期、链接目标和写入范围。新库见[本地工具](tools.md)，已有库使用获准且可信的原有检查方法。报告实际改动、检查范围和未验证项。只读或讨论时不写交接。
+For an unfamiliar use, build one trial around a real input, a response the user wants and a way to tell whether it helped. “When I describe a failed glaze, ask which variable changed. At the next firing, compare only that variable.” Offer a sample conversation or blank page in their words. Drop unused questions. If they want it in a fresh notebook, preview a [custom plan](tools.md). For an existing notebook, show only the requested addition in its own format.
+
+## Continuity and privacy
+
+Offer a short line to paste next time, such as “We chose the riverside route. Ask whether the sign was visible at dusk.” Only include details the person wants carried forward. A handoff page is optional and needs separate write approval. Keep it to one page of open work, next step and uncertainties. Leave personal facts, quotations and sensitive titles out. Keep the history in the original note.
+
+For a scope note, agree on purpose, a narrow allowance, broad exclusions and expiry. Never record sensitive paths. In a new conversation obtain fresh permission before consulting any of these pages. Make clear which allowed source informed the response. If it's unavailable, ask for a short extract. Don't claim automatic recall, reminders or monitoring.
+
+## Writing and verification
+
+1. Confirm the smallest change and its location. Show original wording separately from AI additions. For a new note use the selected template if authorized, fill title and local date, and check for a name collision. Leave unknown facts empty. Avoid reserved filename characters and trailing spaces or dots.
+2. Keep one main note per item. Use relative Markdown links for new notebooks, encoding spaces as `%20`. Add links only in permitted sections outside original words. Never overwrite a note or add unapproved material to another file.
+3. Compare the result with the approved text. Check dates, properties, quotations and link targets in scope. For Connect-Me notebooks follow [Local tools](tools.md) only on named files approved for full reading. If permission covers one section, verify just that section without loading the rest or ask the user for the excerpt. For existing notebooks use only trusted, separately authorized checks.
+4. Report actual changes, checks, failures and anything unverified. Fix introduced errors within permission. Ask before changing someone else's text or expanding scope. No write means no handoff update or log.

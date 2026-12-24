@@ -3,6 +3,7 @@
 
 import hashlib
 from io import BytesIO
+import json
 import os
 from pathlib import Path
 import re
@@ -10,6 +11,7 @@ import stat
 import sys
 import tempfile
 import unicodedata
+from xml.etree import ElementTree
 import zipfile
 
 ROOT = Path(__file__).absolute().parents[1]
@@ -17,11 +19,15 @@ SKILL = ROOT / "skills" / "connect-me"
 FILES = {
     "START.txt", "SKILL.md", "agents/openai.yaml", "scripts/vault.py",
     "references/start.md", "references/profile.md", "references/tools.md",
-    "references/work.md", "assets/concept.md", "assets/course.md",
-    "assets/decision.md", "assets/home.md", "assets/inbox.md",
-    "assets/journal.md", "assets/project.md", "assets/rules.md",
-    "assets/source.md", "assets/state.md", "assets/term.md",
-    "assets/topic.md", "assets/week.md",
+    "references/work.md", "assets/en.json", "assets/zh-CN.json",
+}
+DOCS = {"docs/guide.md", "docs/guide.zh-CN.md", "docs/flow.svg", "docs/flow.zh-CN.svg"}
+SVG = "{http://www.w3.org/2000/svg}"
+SVG_TAGS = {SVG + tag for tag in ("svg", "title", "desc", "rect", "g", "path", "text")}
+SVG_ATTRIBUTES = {
+    "width", "height", "viewBox", "role", "aria-labelledby", "id", "x", "y", "rx", "d",
+    "fill", "stroke", "stroke-linecap", "stroke-linejoin", "stroke-width", "stroke-dasharray",
+    "transform", "text-anchor", "font-family", "font-weight", "font-size",
 }
 # These checks catch common mistakes. Review all changes before publishing.
 PRIVATE = re.compile(
@@ -47,6 +53,25 @@ def check_path(path, directory=False):
     return info
 
 
+def check_svg(text):
+    """Accept only the static shapes, labels and plain attributes in the diagrams."""
+    if "<!" in text or "<?" in text:
+        raise ValueError("SVG declarations and processing instructions are not allowed.")
+    try:
+        root = ElementTree.fromstring(text)
+    except ElementTree.ParseError:
+        raise ValueError("Invalid SVG.") from None
+    if root.tag != SVG + "svg":
+        raise ValueError("Expected an SVG diagram.")
+    for element in root.iter():
+        if element.tag not in SVG_TAGS or not element.attrib.keys() <= SVG_ATTRIBUTES:
+            raise ValueError("Unsupported SVG element or attribute.")
+        for value in element.attrib.values():
+            if not re.fullmatch(r"[a-zA-Z0-9 #.,()\-]+", value) or re.search(r"url *\(", value, re.I):
+                raise ValueError("Unsupported SVG attribute value.")
+    return "".join(root.itertext())
+
+
 def source(path):
     before = check_path(path)
     if not 0 < before.st_size <= 256 * 1024:
@@ -61,13 +86,22 @@ def source(path):
     if not text.strip() or any(c not in "\n\t" and unicodedata.category(c) in {"Cc", "Cf"}
                                for c in text):
         raise ValueError("Invalid text in " + path.name)
-    if PRIVATE.search(unicodedata.normalize("NFKC", text)):
+    # Scan both the original text and decoded escapes in recipes and diagrams.
+    decoded = ""
+    if path.suffix == ".svg":
+        decoded = check_svg(text)
+    elif path.suffix == ".json":
+        try:
+            decoded = json.dumps(json.loads(text), ensure_ascii=False)
+        except (ValueError, RecursionError):
+            raise ValueError("Invalid JSON recipe.") from None
+    if any(PRIVATE.search(unicodedata.normalize("NFKC", s)) for s in (text, decoded)):
         raise ValueError("Potential private data in " + path.name)
     return text.encode("utf-8")
 
 
 def build():
-    for folder in (ROOT, SKILL.parent, SKILL):
+    for folder in (ROOT, SKILL.parent, SKILL, ROOT / "docs"):
         check_path(folder, directory=True)
     # Check directory names before entering them. Never recurse into unknown paths.
     groups = {}
@@ -83,6 +117,7 @@ def build():
 
     files = {name: SKILL / name for name in FILES}
     files["LICENSE"] = ROOT / "LICENSE"
+    files.update({name: ROOT / name for name in DOCS})
     output = BytesIO()
     with zipfile.ZipFile(output, "w") as archive:
         for name, path in sorted(files.items()):

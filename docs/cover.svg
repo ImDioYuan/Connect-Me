@@ -1,12 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 332" width="1280" height="332" role="img" aria-labelledby="name description">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 316" width="1280" height="316" role="img" aria-labelledby="name description">
   <title id="name">Connect-Me</title>
-  <desc id="description">Two smiling speech bubbles meet under a pair of new leaves.</desc>
-  <rect width="1280" height="332" rx="22" fill="#fbf5e7"/>
-  <g fill="none" stroke="#d8dfc7" stroke-width="2">
-    <circle cx="1041" cy="161" r="206"/>
-    <circle cx="1041" cy="161" r="232"/>
-  </g>
-  <g fill="none" stroke="#163f38" stroke-width="15.5" stroke-linejoin="round" stroke-linecap="round" transform="translate(66 114) scale(.931 1)">
+  <desc id="description">Two voices, a shared note and a pair of new leaves.</desc>
+  <rect width="1280" height="316" fill="#fbf5e7"/>
+  <g fill="none" stroke="#163f38" stroke-width="15.5" stroke-linejoin="round" stroke-linecap="round" transform="translate(64 104) scale(.898 1)">
     <path d="M77 19C68 9 58 5 45 5C20 5 4 26 4 52S20 99 45 99C59 99 70 94 78 84"/>
     <path d="M129 32C110 32 97 46 97 65.5S110 99 129 99S161 85 161 65.5S148 32 129 32Z"/>
     <path d="M185 34V97M185 61C185 44 197 32 214 32C230 32 239 42 239 60V97"/>
@@ -18,6 +14,13 @@
     <path d="M608 97V7L648 64L688 7V97"/>
     <path d="M715 63H774C774 45 763 32 745 32C726 32 713 46 713 65.5S726 99 746 99C757 99 765 96 771 90"/>
   </g>
+  <circle cx="1047" cy="162" r="250" fill="#f3eed8"/>
+  <circle cx="1047" cy="162" r="217" fill="#fffaf0" stroke="#e1dec3" stroke-width="2"/>
+  <g fill="none" stroke="#d6ddbb" stroke-width="2">
+    <circle cx="1047" cy="162" r="237"/>
+    <circle cx="1047" cy="162" r="250"/>
+  </g>
+  <g transform="translate(-5 2)">
   <g fill="none" stroke="#163f38" stroke-width="4" stroke-linecap="round">
     <path d="M975 235C996 303 1119 298 1133 251" stroke-dasharray="3 11"/>
     <path d="M1057 113Q1056 80 1066 59"/>
@@ -36,12 +39,15 @@
     <path d="M970 172Q982 188 995 172"/>
     <path d="M1103 192Q1115 208 1128 192"/>
   </g>
-  <g fill="#e65f39">
-    <path d="M891 54Q894 76 912 79Q894 82 891 104Q888 82 870 79Q888 76 891 54Z"/>
-    <circle cx="922" cy="55" r="5"/>
   </g>
-  <g fill="#226553">
-    <path d="M1206 64Q1209 80 1223 83Q1209 86 1206 102Q1203 86 1189 83Q1203 80 1206 64Z"/>
-    <circle cx="1226" cy="115" r="4"/>
+  <g transform="translate(1187 58) rotate(14)" fill="none" stroke="#246451" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="-30" y="-30" width="60" height="68" rx="9" stroke="none" fill="#b6dbc0" transform="translate(-5 4) rotate(-18)"/>
+    <rect x="-30" y="-30" width="60" height="68" rx="9" fill="#fffefa"/>
+    <path d="M-13 -11H13M-13 3H11M-13 17H1"/>
   </g>
+  <path d="M1210 117C1250 150 1243 210 1210 232M878 214C848 200 848 150 871 123" fill="none" stroke="#236451" stroke-width="4" stroke-dasharray="1 11" stroke-linecap="round"/>
+  <path transform="translate(11 0)" fill="#e7653e" d="M866 46Q870 74 892 77Q870 81 866 109Q862 81 840 77Q862 74 866 46Z"/>
+  <circle cx="908" cy="52" r="5" fill="#e7653e"/>
+  <path fill="#226553" d="M1211 234Q1215 256 1231 259Q1215 263 1211 285Q1207 263 1191 259Q1207 256 1211 234Z"/>
+  <circle cx="1230" cy="235" r="4" fill="#226553"/>
 </svg>

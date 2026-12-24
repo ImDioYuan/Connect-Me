@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="354" viewBox="0 0 1080 354" role="img" aria-labelledby="title description">
+  <title id="title">怎样使用 Connect-Me</title>
+  <desc id="description">说起一件事，挑想留下的片段记下来，以后用得上时交给 AI。想法变了，随时纠正。</desc>
+  <rect width="1080" height="354" rx="24" fill="#fbf5e7"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="6">
+    <path stroke="#286553" d="M281 108H416L397 90M416 108L397 126M655 108H790L771 90M790 108L771 126"/>
+    <path stroke="#43806b" stroke-dasharray="3 16" d="M908 242Q908 298 855 298H757M318 298H225Q172 298 172 252"/>
+    <path stroke="#43806b" d="M156 263L172 245L188 263"/>
+    <g transform="translate(172 108)">
+      <path fill="#a2d5b3" d="M-23 -57C-91 -57 -112 10 -61 33L-67 51L-35 39C53 45 58 -57 -23 -57Z"/>
+      <path fill="#ff9667" d="M26 -33C91 -33 107 24 64 47L69 65L41 53C-46 62 -47 -33 26 -33Z"/>
+      <path fill="#246451" d="M22 -33C41 -8 35 20 -2 35C-23 14 -22 -29 22 -33Z"/>
+      <path stroke="#173e37" d="M-59 -17V-11M-36 -17V-11M-55 -1Q-47 7 -40 -1M37 4V10M59 4V10M41 20Q48 28 55 20"/>
+    </g>
+    <g transform="translate(540 108) rotate(-6)">
+      <rect x="-50" y="-43" width="96" height="108" rx="10" fill="#ff9667" transform="rotate(-9)"/>
+      <rect x="-39" y="-58" width="96" height="110" rx="10" fill="#fffefa" stroke="#1c5244"/>
+      <path stroke="#1c5244" d="M-21 -35H29M-21 -13H39M-21 9H20"/>
+      <path d="M17 31L33 46L69 7" stroke="#1c5244" stroke-width="17"/>
+      <path d="M17 31L33 46L69 7" stroke="#a2d5b3" stroke-width="8"/>
+    </g>
+    <g transform="translate(908 108)">
+      <path fill="#246451" d="M-8 -25Q-8 -60 -49 -59Q-41 -24 -8 -25ZM2 -26Q6 -63 51 -70Q48 -31 2 -26Z"/>
+      <path stroke="#1c5244" d="M0 -27V25"/>
+      <path fill="#b4dbbf" d="M-75 -2Q-33 -10 0 13Q34 -10 76 -2V57Q30 51 0 67Q-34 50 -75 58Z"/>
+      <path fill="#fffefa" stroke="#1c5244" d="M-64 -16Q-26 -20 0 0Q24 -19 64 -16V45Q32 41 0 60Q-33 42 -64 45Z"/>
+      <path stroke="#1c5244" d="M0 3V55M-47 5L-19 12M-47 23L-19 30M18 13L44 5M18 31L44 23" stroke-width="4"/>
+      <path transform="translate(13 4)" fill="#f47c4a" d="M60 -74Q62 -53 79 -52Q63 -49 60 -29Q57 -49 41 -52Q59 -55 60 -74Z"/>
+    </g>
+  </g>
+  <g text-anchor="middle" fill="#163f38" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="700" font-size="44">
+    <text x="172" y="228">聊一件事</text>
+    <text x="540" y="228">挑一句记下</text>
+    <text x="908" y="228">下次接着用</text>
+    <text x="540" y="310" fill="#26624f" font-size="38">想法变了，随时纠正</text>
+  </g>
+</svg>

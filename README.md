@@ -1,100 +1,86 @@
 ![Connect-Me](docs/cover.svg)
 
-**English** · [简体中文](README.zh-CN.md)
+**English** · [简体中文](README.zh-CN.md)　·　[Download ZIP & try it](#try-it)　·　[Setup guide](docs/guide.md)　·　[Examples](#examples)
 
-# A personal knowledge base for your AI.
+# AI knows almost everything. Except you.
 
-What would your AI do differently if it knew you better?
+Your AI can explain how to negotiate a job offer in a dozen languages. Tell it *“They called again,”* and you may have to explain the last two years of your life.
 
-**Connect-Me** helps your AI get to know you over time. You choose what’s worth keeping from a conversation, a project, or a decision. This skill for Codex and Claude Code helps you capture what you learned, how you like to work, and what matters to you in plain Markdown notes.
+**Connect-Me** is an open-source skill for Codex and Claude Code. It helps you build a personal knowledge base your AI can use. You decide which parts of a conversation, a project or a decision are worth keeping in ordinary Markdown files. Next time, let your AI consult the notes that matter.
 
-Bring those notes to a new chat and your AI can start a project the way you like to work, draw on a past decision to ask a better question, or draft a reply that sounds like you. Months later, you can look back together at what worked, what changed, and what you want to try next.
+One person saves their favorite turns of phrase. Another saves the bets they got wrong and asks their AI to challenge the next one. You can invent a use of your own.
 
-## “Should I say yes?”
+**What would you love to stop explaining?**
 
-Imagine a friend asks you to spend Saturday making a pocket guide to your neighborhood. You’re tempted. You give your AI one note from a past project.
+## “They called again.”
 
-> **Your note**　My favorite weekend last year was the one we spent drawing that map. By June I was spending every Sunday checking whether the cafés still opened at nine.
+> **You**　The studio offered me the lead job again. Should I take it?
+
+With that question alone, your AI might suggest comparing salary, hours and opportunities for growth. Now give it two lines from your notebook.
+
+> **Two years ago**　I turned it down. I went into illustration because I wanted to draw.
 >
-> **AI**　You loved making that map together. The weekly upkeep took over your Sundays. If your part ended this weekend, would you say yes?
+> **Last Friday**　Stayed late helping the new artists with their first book cover. Best part of my week.
+
+The same question takes a different turn.
+
+> **AI**　You wanted to keep drawing. Lately you’ve enjoyed teaching. Are you ready to spend more time leading the team?
 >
-> **You**　In a heartbeat. But my friend mentioned making this a monthly thing.
+> **You**　I’ve always loved teaching. It was the meetings I couldn’t stand.
 >
-> **AI**　I’d offer to make the first issue together and ask who’ll take the next one. You’d get the Saturday you’re excited about and know what you’re signing up for before it becomes a routine.
+> **AI**　I misread that. Let’s find out where the hours actually go. How about asking the studio this?
 >
-> **You**　One issue feels right. Let’s make it.
+> “Could you walk me through the lead’s calendar from last week? I’m curious how much time they spent drawing, working with artists and sitting in meetings.”
 
-### Get a first draft on the page
+Keep the correction, change the wording or leave the conversation here. This story and the examples below are fictional.
 
-You’ve told your AI, *“I think better with a rough draft in front of me.”* So it skips the outline and gives you one page to mark up, using this line from your walking notes.
+## How it works
 
-*“Rain hisses on the glass roof at the station. At the flower market, the tin roof sounds like popcorn.”*
+![Talk about something. Choose what to save in your notes. Let your AI use it in a new conversation. Correct it as you go.](docs/flow.svg)
 
-> **Pocket Walks · Issue 01**
->
-> **One rainstorm, two soundtracks**
->
-> Start under the glass roof at the station. Listen for the hiss. Now walk over to the flower market and stand under the tin awning. Can you hear the popcorn?
+Start with a real question, ask your AI to interview you or bring a few lines you’ve already written. Review what it proposes to keep, where it goes and how it might help. When you come back, point to the relevant notes or paste an excerpt. **New chats don’t automatically inherit your history.**
 
-### Reply in your own voice
+## Examples
 
-You share two messages **you wrote** to that friend. Your AI notices the lowercase, the playful way you show enthusiasm, and the short, clear way you set limits.
+**What you collect changes what you can ask.**
 
-| Your past messages | A draft for this invitation |
+| Keep a little of… | Then try… |
 | --- | --- |
-| “finally, a job for my picnic blanket!” · “sat works, gotta leave by four” | “count me in for issue one! my rain boots have been training for this. who’s taking over after that?” |
+| Your own messages, like “tomorrow maybe? coffee’s on me” | “I can’t do tonight. Offer to buy noodles on Thursday.” → “can’t tonight. thursday maybe? noodles are on me” |
+| The reasons behind your decisions | “Which of my predictions keep missing the mark? Find one case that goes against your theory.” |
+| Your project notes and preference for rough drafts | “Pick up the prototype.” → “We stopped at the empty screen. Here’s a first pass at the copy. *No recipes yet. Add the one you could make in your sleep.*” |
+| The explanations that finally made sense | “Remember how baking helped me understand ratios? Can we try that with percentages?” |
+| An ordinary week | “I said I wanted more time outdoors. Looking at my journal, what actually got me out the door?” |
 
-This example is fictional. You choose the samples and edit the reply. Connect-Me has no automatic access to your chats and sends nothing on your behalf.
+A birdwatcher might invent a whole new use for Connect-Me. *“Help me make a field notebook. Every time I guess a bird by its call, ask what I heard before we check the answer.”*
 
-## Try the decision in chat
+Describe your own idea. Ask for a layout, a template and a way to use it together. You can change all three.
 
-1. On GitHub, choose **Code → Download ZIP**. Unzip it and find [skills/connect-me](skills/connect-me). If you have the standalone `Connect-Me.zip`, use the `connect-me` folder inside it.
-2. Open the folder containing [SKILL.md](skills/connect-me/SKILL.md) in Codex or Claude Code. Keep the folder intact and separate from your notes.
-3. Paste this prompt. No installation, personal files, or Obsidian required.
+## Try it
+
+1. Already have **Connect-Me.zip**? Unzip it. To get a published build on GitHub, choose **Releases → v2.0.0 → Assets → Connect-Me.zip**. Using a source download? Find [skills/connect-me](skills/connect-me).
+2. In Codex or Claude Code, open the **connect-me** folder containing [SKILL.md](skills/connect-me/SKILL.md).
+3. Write in your preferred language. To try a conversation without sharing personal files, paste this.
 
 ```text
-Read SKILL.md here and use Connect-Me in English.
-A friend wants to make a neighborhood guide this Saturday.
-Should I say yes? Here’s my note from our last project.
-“I loved drawing the map together. I got tired of spending
-every Sunday checking café hours.”
-Ask me one question that could change your advice. Wait for
-my answer, then suggest a next step and explain why.
-Use only this example. Don’t read my notes or write files.
+Read SKILL.md and use Connect-Me in English.
+Show me how one fictional note could change your advice.
+Ask what I’d like my AI to understand about me.
+Don’t read my personal notes or save anything.
 ```
 
-## What else could your AI help with?
+You can stay in chat, start a new notebook or use a few existing notes where they are. Obsidian is optional.
 
-| When you’re… | Try asking |
-| --- | --- |
-| Weighing a big decision | “I’ve been offered a team lead role. My last job taught me how much I miss building things myself. What should I ask to find out if I’d still have time for that?” |
-| Learning something new | “Use the card game in my notes to explain why drawing a heart changes the odds of drawing another one.” |
-| Planning an ordinary day | “Here’s my list. What can I finish in half an hour before dinner?” |
-| Changing your mind | “I used to want detailed feedback. Today I just want to talk. Please listen and leave my saved preference alone.” |
-| Looking back | “Here are three months of project notes. When did I manage to keep Sundays free? Look for exceptions, too. What could I try next month?” |
+**[Walk me through setup →](docs/guide.md)**　From opening the ZIP to picking up a conversation in a new chat.
 
-## What carries over is up to you
+## Today’s AI won’t be your last.
 
-Talk without saving anything, paste a few lines, or let your AI refer to specific local Markdown notes. Before saving personal details, review the wording, purpose, and destination. You can correct a note or stop using it.
+You can read, edit and move your notes yourself. If you switch assistants, give the next one access to just the parts you choose. You can also tell it when an old observation no longer fits.
 
-**Connect-Me has no automatic memory across chats.** In a new conversation, point to the notes your AI may use or paste the relevant part again. The skill consults notes directly, without training a personal model. You describe your own traits and habits. Your AI checks its interpretation with you.
+Connect-Me doesn’t train a personal model or sync your files. Your AI provider may process what the assistant reads. Set file permissions in your AI tool and keep private material outside its reach. [Privacy and security](SECURITY.md)
 
-- **Already have notes?** Share a few folder names and ask where things would fit. Keep your layout. Skip the setup script.
-- **Starting fresh?** Choose a new local folder outside the skill and any existing notebook. Preview the files and approve the plan before creation. Open `从这里开始.md` (“Start here”) in any text editor. Obsidian is optional.
+Found a use we didn’t imagine? [Contribute a fictional example](CONTRIBUTING.md) and keep your real notes private.
 
-New notebooks include an inbox and weekly reviews. You can add projects, study notes, journals, and a personal profile. The profile is off by default. **The v1.0.0 guides, template text, and most generated filenames are in Chinese.** You can chat in English. Automated setup and checks need Python 3.9 or later. [Manual setup](skills/connect-me/references/tools.md) is available.
+**We built the starting point. You decide what it becomes.**
 
-> **Privacy**　Connect-Me provides no cloud sync. Your AI provider may process content the assistant reads. Limit the folders your tools can access and keep private material outside that scope. [Permissions and preferences](skills/connect-me/references/profile.md)
-
-## Use Connect-Me in other conversations
-
-Optionally, copy the entire `connect-me` folder into your tool’s personal skills directory. Stop if a folder with that name already exists. Check for the file below, then start a new chat. The `~` stands for your home directory.
-
-| Tool and official guide | File after copying | Try in a new chat |
-| --- | --- | --- |
-| [Codex](https://developers.openai.com/codex/skills/) | `~/.agents/skills/connect-me/SKILL.md` | `$connect-me Help me think through a decision.` |
-| [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills/connect-me/SKILL.md` | `/connect-me Draft a reply in my voice.` |
-
-Use lowercase `connect-me` for the skill name, invocation, and folder. If the skill doesn’t appear, check for an extra nested folder or open the skill folder directly.
-
-[Quick start](skills/connect-me/START.txt) · [Daily workflows](skills/connect-me/references/work.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT license](LICENSE)
+[First conversation](skills/connect-me/START.txt) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)

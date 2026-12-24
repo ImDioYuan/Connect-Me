@@ -1,30 +1,48 @@
-# 第一次使用
+# Getting started
 
-先跟着用户当前的话走。只想聊聊，就只聊。要试用，直接给一段虚构对话，用户只要演示时到这里就停。不读个人文件，不在磁盘上保存示例。
+The entry points can be mixed or dropped at any time. Introduce only what helps the next decision. For an open-ended request, use the short invitation in [SKILL.md](../SKILL.md). If the user is unsure, offer a few concrete ways in and let them answer in their own words.
 
-> **你**　这周读完了一本书，想在周末脱稿讲清一个观点。
-> **AI**　哪句话让你合上书以后还在想？可以先用自己的话讲一遍，我听着。
-> **你**　先别点评，我每次讲到一半被打断就接不上了。
-> **AI**　好，我等你说完。你说「讲完了」我再回应。
+## Try a demo
 
-以后对方说「下次也这样」时，先问是否只在练习讲解时适用。给一句可改的提议「练习讲解时，等我说讲完了再点评。」讲清将写在哪里。只有对方选定位置、内容和用途后才写。没有获准保存也能继续练习。
+Use fictional details. Show how the same starting point can lead to different help.
 
-## 想留下记录时
+> **You**　I want to share a drawing every Friday.
+>
+> **AI**　What would you like to get out of sharing?
+>
+> **You**　I miss drawing with friends.
+>
+> **AI**　Want to invite one friend to swap unfinished sketches this Friday?
 
-只补问尚不清楚的选项。先决定这次想做什么，建新库的人再选功能。只用对方给出的片段也能完成任务，不要求姓名、职业、学校、账号等身份资料。
+If the answer is “I want to see my progress,” try “Shall we pick one detail, like how you use shadows, and compare two drawings?” If the user says “I only need someone to listen,” drop the plan. Finish a demo without asking for a biography, files or storage. Invite a real example only if requested.
 
-1. 记录放哪儿？A 只在聊天里试试（推荐） / B 沿用已有笔记 / C 建空白笔记库。
-2. 新库里希望管理什么？A 随手记和周回顾（推荐，基础功能） / B 加项目 / C 加学习 / D 项目和学习都加。项目对应 `project`，学习对应 `study`。
-3. 还想每天记几句，或者留一份经确认的偏好？A 都不开（推荐） / B 日记 / C 个人档案 / D 都开。日记对应 `daily`，档案对应 `profile`。这两个选择仅增加空模板和目录，不代表授权读取或写入个人资料。
-4. 希望平时怎么配合？A 给简短清单和下一步（推荐，`brief`） / B 一次问一件事（`ask`） / C 解释取舍让我选（`compare`）。只想倾诉时优先听。
-5. 这次允许看哪些笔记、改哪些地方？明确哪些内容不使用。排除项不用说明原因。默认只处理点名材料，私密区始终排除。需要长期保留的限制，先让本人确认简短措辞，避免写入敏感路径。
+## Keep existing notes
 
-## 按选择继续
+Ask for the smallest useful description of the current layout. A typed list of folder names can suffice. For instance, “I keep classes under Courses and have one paper planner” suggests linking new study examples to the relevant course and leaving dates in the planner. Show where each requested item fits, what's missing and what can stay untouched.
 
-**只聊天**　不索要位置，不读取笔记。要留个接头提示时，在对话里给一行下次能直接粘贴的话。
+Use the owner's conventions. Do not run fresh setup, move content, change entry files, enable plugins, inspect adjacent notes or insist on new folders. If a user wants a change, first preview the specific edit and link impact. If existing instructions conflict with their boundaries, pause that part.
 
-**沿用已有笔记**　只看获准的结构或对方手工列出的信息。给出「需求｜现有位置｜缺什么｜建议」，例如项目已经有固定位置就直接沿用。允许只看对应关系，不要求持久化配置。不运行新库脚本，不扫描、不迁移、不改入口和插件。用户选中哪一项，才在授权范围内按原约定处理。
+## Quick start
 
-**新建**　让用户选一个还不存在的本机文件夹。按[本地工具](tools.md)预览，列目标、功能、沟通方式、目录、文件和允许范围。问「按这个清单建空库，还是先改一项？」明确确认后才执行同一份清单。默认选项和「按推荐」不能代替写入确认。创建时不复制旧笔记或对话。额外约定另行预览再保存。建好后用任意文本编辑器打开「从这里开始.md」，也可以把整个文件夹作为 Obsidian 仓库打开。
+Get one useful result while the request is fresh. “I freeze when I see a blank page” might call for one rough opening to react to. See if that helped. Leave it in chat unless the user wants a record.
 
-**无法访问本机**　按需提供可复制的内容。清楚说明没有安装、读取或保存任何文件。
+For a new notebook, suggest the smallest useful starting point. A saved communication preference might need only **collaboration**. A rehearsal log could use **journal**, **review**, both or neither. Explain what the proposed files do and leave every other feature off. Even the plain notebook with just a reader's start page and tool instructions is valid.
+
+## In-depth interview
+
+Agree on a topic, pace and stopping point. Start from a recent situation the person chooses. Follow the answer using [Personal context](profile.md). Check whether they want a follow-up, a tentative reflection or a pause. Keep the conversation usable even if they decline every save. A long interview never obliges them to open a profile.
+
+## Custom setup
+
+Ask what would look or feel different if this worked. Find out what to keep out, how the AI should respond and how the user would recognize improvement. Try an example in chat before proposing a structure. A gardener might want “ask what I observed before suggesting a cause” with two headings, “What changed” and “What stayed the same.” A theater group might want only a cue list and a question after each rehearsal.
+
+Show one sample and let the user rename, remove or combine parts. Distinguish a new blank layout, a one-time conversation and a change to existing notes. See [Working together](work.md) for a custom routine.
+
+## Only when creating a new notebook
+
+1. Ask for a fresh local destination outside this skill, any old notebook, private material, shared or synced locations. The parent folder must exist. If permissions are narrow, suggest opening an empty parent as the local workspace with the skill installed.
+2. Confirm the language, included features and working style. Offer a short answer, one question at a time, an explanation of tradeoffs or the user's own instruction. Adapt in chat immediately. Treat personal wording in a template or setting like any other proposed personal detail.
+3. Use [Local tools](tools.md) for the preview. Translate all user-facing content for other languages. Keep technical fields intact. Review the destination, files, contents, rules, omissions and any personal text with the user. Wait for approval of that exact preview. Changes need a new preview. “Use the defaults” alone is insufficient.
+4. Create only the approved plan. Report what was actually created, checked or skipped. Show the start page and an example request in the chosen language. Never populate blank sections from the conversation automatically.
+
+If a tool cannot access local files, give copyable text or instructions. State that nothing was installed, read or saved on the user's device.
